@@ -1,0 +1,71 @@
+{
+  "organization": "Anadolu Kurumsal Teknoloji A.S.",
+  "sla_targets_minutes": {
+    "P1_CRITICAL": 15,
+    "P2_HIGH": 60,
+    "P3_MEDIUM": 240,
+    "P4_LOW": 1440
+  },
+  "risk_weights": {
+    "cpu_spike": 0.25,
+    "ram_pressure": 0.20,
+    "disk_exhaustion": 0.20,
+    "auth_anomalies": 0.20,
+    "network_degradation": 0.15
+  },
+  "remediation_playbooks": {
+    "AUTH_LOCKOUT_STORM": {
+      "playbook_id": "PB-SEC-01",
+      "title": "AD Hesap Kilidi Cozme & Kerberos Token Yenileme",
+      "itil_category": "Identity & Access",
+      "auto_heal_safe": true,
+      "steps": [
+        "Kaynak IP adresi guvenlik duvarinda dogrulandi (Kurumsal VPN Havuzu).",
+        "Basarisiz oturum sayaci sifirlandi ve AD hesabi kilidi acildi.",
+        "Kullaniciya MFA dogrulamasi ile oturum yenileme bildirimi gonderildi."
+      ]
+    },
+    "SPOOLER_MEMORY_LEAK": {
+      "playbook_id": "PB-END-02",
+      "title": "Print Spooler Servis Kurtarma & Kuyruk Temizligi",
+      "itil_category": "Endpoint Services",
+      "auto_heal_safe": true,
+      "steps": [
+        "spoolsv.exe servisi guvenli sekilde durduruldu.",
+        "C:\\Windows\\System32\\spool\\PRINTERS dizinindeki bozuk .SPL dosyalari temizlendi.",
+        "Print Spooler servisi yeniden baslatildi ve bellek tuketimi %12 seviyesine indi."
+      ]
+    },
+    "DNS_VPN_STALE_CACHE": {
+      "playbook_id": "PB-NET-03",
+      "title": "DNS Onbellek Temizligi & Split-Tunnel Rota Onarimi",
+      "itil_category": "Network & Connectivity",
+      "auto_heal_safe": true,
+      "steps": [
+        "Yerel DNS cozumleyici onbellegi temizlendi (ipconfig /flushdns).",
+        "Kurumsal ic DNS sunucularina (10.10.0.2) erisim ve gecikme dogrulandi.",
+        "VPN sanal ag adaptoru yeniden kaydedildi (registerdns)."
+      ]
+    },
+    "DISK_TEMP_EXHAUSTION": {
+      "playbook_id": "PB-SYS-04",
+      "title": "Kritik Disk Alani Kurtarma & Temp Arsiv Temizligi",
+      "itil_category": "Storage & Performance",
+      "auto_heal_safe": true,
+      "steps": [
+        "30 gunden eski Windows Update ve uygulama gecici dosyalari analiz edildi.",
+        "18.4 GB kullanilmayan onbellek ve dokum dosyasi guvenle temizlendi.",
+        "Sistem diski bos alan orani %8'den %24 seviyesine yukseltildi."
+      ]
+    },
+    "HEALTHY_BASELINE": {
+      "playbook_id": "PB-OK-00",
+      "title": "Normal Operasyonel Durum (Mudahale Gerekmiyor)",
+      "itil_category": "Routine Telemetry",
+      "auto_heal_safe": true,
+      "steps": [
+        "Tum donanim, ag ve guvenlik metrikleri normal esik degerleri icinde."
+      ]
+    }
+  }
+}

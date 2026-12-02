@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseOps Command | Autonomous Endpoint & Incident Center</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-solid: #0f172a;
+      --card: #131c31;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.4);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 88% 15%, rgba(167, 139, 250, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Glass Header */
+    .navbar {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 17, 0.82);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 14px; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 17px; color: #fff;
+      box-shadow: 0 0 24px rgba(14, 165, 233, 0.4);
+    }
+    .logo-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .logo-sub { font-size: 11.5px; color: var(--cyan); font-weight: 500; }
+
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.18s ease;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff; box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+    }
+    .btn-emerald:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.65); border-color: var(--border); color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); background: rgba(30, 41, 59, 0.95); }
+
+    .container { max-width: 1340px; margin: 0 auto; padding: 26px 28px 64px; }
+
+    /* KPI Hero Strip */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; position: relative; overflow: hidden;
+    }
+    .kpi::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-num { font-size: 30px; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.03em; }
+    .kpi-trend { font-size: 12px; color: var(--emerald); }
+
+    /* Main Split Layout */
+    .grid-main {
+      display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 1080px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .glass-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; margin-bottom: 22px;
+      backdrop-filter: blur(10px);
+    }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; gap: 12px; flex-wrap: wrap;
+    }
+    .sec-title { font-size: 16px; font-weight: 700; }
+    .sec-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* Endpoint Cards */
+    .node-list { display: flex; flex-direction: column; gap: 12px; }
+    .node-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 16px 18px; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .node-item:hover { border-color: rgba(56, 189, 248, 0.35); transform: translateX(3px); }
+    .node-item.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan), 0 8px 24px rgba(56, 189, 248, 0.14);
+    }
+    .node-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .node-name { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-crit { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+    .dot-warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .dot-ok { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+    .pill {
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .pill-p1 { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .pill-p2 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .node-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .metric-bars {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px;
+    }
+    @media (max-width: 600px) { .metric-bars { grid-template-columns: repeat(2, 1fr); } }
+    .mini-stat {
+      background: rgba(5, 8, 17, 0.55); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 11.5px;
+    }
+    .mini-stat span { color: var(--muted); display: block; font-size: 10.5px; }
+    .mini-stat strong { font-size: 13px; color: var(--text); }
+
+    /* Inspector & Playbook Panel */
+    .gauge-box {
+      display: flex; align-items: center; gap: 18px;
+      background: rgba(5, 8, 17, 0.6); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .step-list { list-style: none; margin: 14px 0; }
+    .step-list li {
+      padding: 10px 12px; background: rgba(5, 8, 17, 0.55);
+      border-left: 3px solid var(--cyan); border-radius: 0 8px 8px 0;
+      margin-bottom: 8px; font-size: 12.5px; color: #e2e8f0;
+    }
+    .step-list li.healed { border-left-color: var(--emerald); color: #a7f3d0; }
+
+    /* Console Output */
+    .console {
+      background: #03050a; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12px; max-height: 220px; overflow-y: auto; color: #7dd3fc;
+    }
+    .console-line { padding: 4px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.12); }
+
+    /* Simulator Bar */
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+    @media (max-width: 640px) { .sim-grid { grid-template-columns: 1fr; } }
+    select, input {
+      background: #090e1c; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 9px; font-size: 13px; width: 100%;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--cyan); }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 60;
+      background: #0f172a; border: 1px solid var(--emerald); color: #ecfdf5;
+      padding: 12px 18px; border-radius: 10px; font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      transform: translateY(100px); opacity: 0; transition: all 0.25s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo-wrap">
+      <div class="logo-badge">PO</div>
+      <div>
+        <div class="logo-title">PulseOps Command Center</div>
+        <div class="logo-sub">Autonomous Endpoint Telemetry & Self-Healing Engine (ITIL v4)</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-emerald" id="healAllBtn">⚡ Tüm Kritik Vakaları Otonom Çöz</button>
+      <button class="btn btn-ghost" id="downloadReportBtn">📥 JSON Raporu İndir</button>
+      <button class="btn btn-primary" id="resetFleetBtn">↻ Filoyu Sıfırla</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-label">İzlenen Uç Nokta (Fleet)</div>
+        <div class="kpi-num" id="kpiTotal">5</div>
+        <div class="kpi-trend">● Gerçek zamanlı ajan telemetrisi</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Aktif Olay / Anomali</div>
+        <div class="kpi-num" id="kpiIncidents" style="color:var(--rose);">4</div>
+        <div class="kpi-trend" style="color:#fda4af;">● Kök neden (RCA) eşleşti</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Otonom Çözülen Vaka</div>
+        <div class="kpi-num" id="kpiResolved" style="color:var(--emerald);">0</div>
+        <div class="kpi-trend">● Ortalama MTTR: 1.4 saniye</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Filo Ortalama Risk Skoru</div>
+        <div class="kpi-num" id="kpiAvgRisk" style="color:var(--amber);">41.2</div>
+        <div class="kpi-trend">● Hedef eşik: &lt; 20.0 (Güvenli)</div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <!-- Left: Fleet Monitor & Incident Injector -->
+      <div>
+        <div class="glass-card">
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Kurumsal Uç Nokta Filosu (Endpoint Fleet)</div>
+              <div class="sec-sub">Detaylı kök neden analizi ve otonom müdahale için bir cihaz seçin</div>
+            </div>
+          </div>
+          <div class="node-list" id="nodeList"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Canlı Arıza & Siber Olay Simülatörü</div>
+              <div class="sec-sub">Seçili cihaza yeni bir L1/L2 BT destek vakası enjekte edin</div>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <select id="simNodeSelect"></select>
+            <select id="simFaultSelect">
+              <option value="AUTH_LOCKOUT_STORM">AD Hesap Kilidi & Brute-Force Fırtınası</option>
+              <option value="SPOOLER_MEMORY_LEAK">Print Spooler Bellek Sızıntısı (1.8 GB)</option>
+              <option value="DNS_VPN_STALE_CACHE">VPN Split-Tunnel & DNS Gecikmesi (480ms)</option>
+              <option value="DISK_TEMP_EXHAUSTION">Kritik Disk Doluluğu (%95 Temp Şişmesi)</option>
+            </select>
+            <button class="btn btn-primary" id="injectBtn">+ Vaka Tetikle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: RCA Inspector & Live Execution Log -->
+      <div>
+        <div class="glass-card" id="inspectorCard"></div>
+
+        <div class="glass-card">
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Otonom Müdahale & Denetim Terminali</div>
+              <div class="sec-sub">Playbook yürütme kayıtları (UTC)</div>
+            </div>
+          </div>
+          <div class="console" id="consoleLog"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PLAYBOOKS = {
+      AUTH_LOCKOUT_STORM: {
+        id: "PB-SEC-01",
+        title: "AD Hesap Kilidi Çözme & Kerberos Token Yenileme",
+        category: "Identity & Access",
+        priority: "P1_CRITICAL",
+        sla: "15 dk",
+        steps: [
+          "Kaynak IP adresi güvenlik duvarında doğrulandı (Kurumsal VPN Havuzu).",
+          "Başarısız oturum sayacı sıfırlandı ve Active Directory hesap kilidi açıldı.",
+          "Kullanıcıya MFA doğrulaması ile oturum yenileme bildirimi iletildi."
+        ]
+      },
+      SPOOLER_MEMORY_LEAK: {
+        id: "PB-END-02",
+        title: "Print Spooler Servis Kurtarma & Kuyruk Temizliği",
+        category: "Endpoint Services",
+        priority: "P1_CRITICAL",
+        sla: "15 dk",
+        steps: [
+          "spoolsv.exe servisi güvenli şekilde durduruldu.",
+          "C:\Windows\System32\spool\PRINTERS dizinindeki bozuk .SPL dosyaları silindi.",
+          "Print Spooler servisi yeniden başlatıldı ve bellek tüketimi 36 MB seviyesine düştü."
+        ]
+      },
+      DNS_VPN_STALE_CACHE: {
+        id: "PB-NET-03",
+        title: "DNS Önbellek Temizliği & Split-Tunnel Rota Onarımı",
+        category: "Network & Connectivity",
+        priority: "P2_HIGH",
+        sla: "60 dk",
+        steps: [
+          "Yerel DNS çözümleyici önbelleği temizlendi (ipconfig /flushdns).",
+          "Kurumsal iç DNS sunucularına (10.10.0.2) erişim ve gecikme doğrulandı (14 ms).",
+          "VPN sanal ağ adaptörü yeniden kaydedildi (ipconfig /registerdns)."
+        ]
+      },
+      DISK_TEMP_EXHAUSTION: {
+        id: "PB-SYS-04",
+        title: "Kritik Disk Alanı Kurtarma & Temp Arşiv Temizliği",
+        category: "Storage & Performance",
+        priority: "P2_HIGH",
+        sla: "60 dk",
+        steps: [
+          "30 günden eski Windows Update ve uygulama geçici dosyaları analiz edildi.",
+          "18.4 GB kullanılmayan önbellek ve döküm dosyası güvenle temizlendi.",
+          "Sistem diski doluluk oranı %94.5 seviyesinden %68 seviyesine düşürüldü."
+        ]
+      },
+      HEALTHY_BASELINE: {
+        id: "PB-OK-00",
+        title: "Normal Operasyonel Durum (Müdahale Gerekmiyor)",
+        category: "Routine Telemetry",
+        priority: "P4_LOW",
+        sla: "24 saat",
+        steps: [
+          "Tüm donanım, ağ ve güvenlik metrikleri kurumsal SLA eşikleri içinde."
+        ]
+      }
+    };
+
+    const INITIAL_FLEET = [
+      {
+        id: "IST-FIN-014",
+        hostname: "FIN-MUHASEBE-014",
+        user: "cagri.ozturk@kurumsal.local",
+        dept: "Finance",
+        os: "Windows 11 Pro 23H2",
+        ip: "10.24.12.44",
+        cpu: 34, ram: 58, disk: 61, failedLogins: 14, dnsMs: 18, spoolerMb: 42,
+        rca: "AUTH_LOCKOUT_STORM",
+        risk: 52.4,
+        resolved: false
+      },
+      {
+        id: "IST-HR-008",
+        hostname: "HR-IK-008",
+        user: "zeynep.aydin@kurumsal.local",
+        dept: "Human Resources",
+        os: "Windows 11 Pro 23H2",
+        ip: "10.24.18.19",
+        cpu: 89, ram: 91, disk: 54, failedLogins: 0, dnsMs: 21, spoolerMb: 1840,
+        rca: "SPOOLER_MEMORY_LEAK",
+        risk: 68.5,
+        resolved: false
+      },
+      {
+        id: "ANK-SLS-022",
+        hostname: "SLS-SATIS-022",
+        user: "kaan.yildirim@kurumsal.local",
+        dept: "Sales",
+        os: "Windows 11 Pro 24H2",
+        ip: "172.16.40.105",
+        cpu: 29, ram: 49, disk: 47, failedLogins: 1, dnsMs: 480, spoolerMb: 38,
+        rca: "DNS_VPN_STALE_CACHE",
+        risk: 38.0,
+        resolved: false
+      },
+      {
+        id: "IST-ENG-003",
+        hostname: "ENG-YAZILIM-003",
+        user: "irem.ozturk@kurumsal.local",
+        dept: "Engineering",
+        os: "Ubuntu 24.04 LTS",
+        ip: "10.24.30.12",
+        cpu: 46, ram: 67, disk: 95, failedLogins: 0, dnsMs: 14, spoolerMb: 0,
+        rca: "DISK_TEMP_EXHAUSTION",
+        risk: 41.0,
+        resolved: false
+      },
+      {
+        id: "IST-IT-001",
+        hostname: "IT-DESTEK-001",
+        user: "merve.demir@kurumsal.local",
+        dept: "IT Operations",
+        os: "Windows 11 Enterprise",
+        ip: "10.24.10.5",
+        cpu: 22, ram: 44, disk: 39, failedLogins: 0, dnsMs: 11, spoolerMb: 35,
+        rca: "HEALTHY_BASELINE",
+        risk: 6.2,
+        resolved: true
+      }
+    ];
+
+    let fleet = [];
+    let selectedId = "IST-FIN-014";
+    let logs = [];
+
+    function utcNow() {
+      return new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function pushLog(msg) {
+      logs.unshift(`[${utcNow()}] ${msg}`);
+    }
+
+    function resetFleet() {
+      fleet = INITIAL_FLEET.map(n => ({ ...n }));
+      selectedId = fleet[0].id;
+      logs = [];
+      pushLog("TELEMETRY_SYNC | 5 kurumsal uç nokta tarandı. 4 aktif anomali tespit edildi.");
+      renderAll();
+    }
+
+    function remediateNode(nodeId) {
+      const node = fleet.find(n => n.id === nodeId);
+      if (!node || node.rca === "HEALTHY_BASELINE") return;
+
+      const pb = PLAYBOOKS[node.rca];
+      const oldRisk = node.risk;
+
+      // Normalize metrics to healthy baseline
+      node.cpu = 24;
+      node.ram = 46;
+      node.disk = Math.min(node.disk, 68);
+      node.failedLogins = 0;
+      node.dnsMs = 15;
+      node.spoolerMb = 36;
+      node.risk = 7.4;
+      node.resolved = true;
+      node.lastPlaybook = pb;
+      node.rca = "HEALTHY_BASELINE";
+
+      pushLog(`AUTO_HEAL_SUCCESS | NODE=${node.id} | PLAYBOOK=${pb.id} | RISK: ${oldRisk} -> ${node.risk}`);
+      renderAll();
+      showToast(`${node.hostname} üzerinde ${pb.id} başarıyla uygulandı!`);
+    }
+
+    function renderAll() {
+      // KPIs
+      const activeIncidents = fleet.filter(n => n.rca !== "HEALTHY_BASELINE").length;
+      const resolvedCount = fleet.filter(n => n.resolved && n.lastPlaybook).length;
+      const avgRisk = (fleet.reduce((s, n) => s + n.risk, 0) / fleet.length).toFixed(1);
+
+      document.getElementById("kpiTotal").textContent = fleet.length;
+      document.getElementById("kpiIncidents").textContent = activeIncidents;
+      document.getElementById("kpiResolved").textContent = resolvedCount;
+      document.getElementById("kpiAvgRisk").textContent = avgRisk;
+
+      // Node List
+      const listEl = document.getElementById("nodeList");
+      listEl.innerHTML = fleet.map(n => {
+        const isHealthy = n.rca === "HEALTHY_BASELINE";
+        const pb = PLAYBOOKS[n.rca];
+        const dotClass = isHealthy ? "dot-ok" : (pb.priority === "P1_CRITICAL" ? "dot-crit" : "dot-warn");
+        const pillClass = isHealthy ? "pill-ok" : (pb.priority === "P1_CRITICAL" ? "pill-p1" : "pill-p2");
+        const pillText = isHealthy ? "SAĞLIKLI" : pb.priority.replace("_", " ");
+
+        return `
+          <div class="node-item ${n.id === selectedId ? 'selected' : ''}" onclick="selectNode('${n.id}')">
+            <div class="node-top">
+              <div class="node-name">
+                <span class="dot ${dotClass}"></span>
+                <span>${n.hostname}</span>
+                <span style="color:var(--muted); font-weight:400; font-size:12px;">(${n.id})</span>
+              </div>
+              <span class="pill ${pillClass}">${pillText} • Risk ${n.risk}</span>
+            </div>
+            <div class="node-meta">${n.user} • ${n.dept} • ${n.os} • IP: ${n.ip}</div>
+            <div class="metric-bars">
+              <div class="mini-stat"><span>CPU / RAM</span><strong>%${n.cpu} / %${n.ram}</strong></div>
+              <div class="mini-stat"><span>Disk Doluluk</span><strong>%${n.disk}</strong></div>
+              <div class="mini-stat"><span>DNS Gecikme</span><strong>${n.dnsMs} ms</strong></div>
+              <div class="mini-stat"><span>Auth Hata (15dk)</span><strong>${n.failedLogins}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Simulator Dropdown
+      const simSel = document.getElementById("simNodeSelect");
+      const prevVal = simSel.value;
+      simSel.innerHTML = fleet.map(n => `<option value="${n.id}">${n.hostname} (${n.dept})</option>`).join("");
+      if (prevVal) simSel.value = prevVal;
+
+      // Inspector Panel
+      const active = fleet.find(n => n.id === selectedId) || fleet[0];
+      const activePb = active.rca === "HEALTHY_BASELINE" && active.lastPlaybook
+        ? active.lastPlaybook
+        : PLAYBOOKS[active.rca];
+      const isClean = active.rca === "HEALTHY_BASELINE";
+
+      const riskColor = active.risk >= 45 ? "#f43f5e" : (active.risk >= 25 ? "#f59e0b" : "#10b981");
+      const dashOffset = 220 - (220 * Math.min(active.risk, 100)) / 100;
+
+      document.getElementById("inspectorCard").innerHTML = `
+        <div class="sec-head">
+          <div>
+            <div class="sec-title">Kök Neden Analizi (RCA) & Playbook</div>
+            <div class="sec-sub">${active.hostname} • ${active.user}</div>
+          </div>
+          <span class="pill ${isClean ? 'pill-ok' : 'pill-p1'}">${activePb.id}</span>
+        </div>
+
+        <div class="gauge-box">
+          <svg width="84" height="84" viewBox="0 0 84 84">
+            <circle cx="42" cy="42" r="35" fill="none" stroke="#1e293b" stroke-width="8"></circle>
+            <circle cx="42" cy="42" r="35" fill="none" stroke="${riskColor}" stroke-width="8"
+              stroke-dasharray="220" stroke-dashoffset="${dashOffset}"
+              stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+            <text x="42" y="47" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">${active.risk}</text>
+          </svg>
+          <div>
+            <div style="font-size:12px; color:var(--muted);">Teşhis Edilen Playbook</div>
+            <div style="font-weight:700; font-size:14.5px; margin:2px 0;">${activePb.title}</div>
+            <div style="font-size:12px; color:var(--cyan);">Kategori: ${activePb.category} • SLA: ${activePb.sla}</div>
+          </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;">
+          ${isClean && active.lastPlaybook ? "Tamamlanan Otonom Müdahale Adımları" : "Uygulanacak Standart Operasyon Adımları"}
+        </div>
+        <ul class="step-list">
+          ${activePb.steps.map(s => `<li class="${isClean && active.lastPlaybook ? 'healed' : ''}">✓ ${s}</li>`).join("")}
+        </ul>
+
+        ${!isClean
+          ? `<button class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="remediateNode('${active.id}')">
+              ⚡ Otonom Müdahaleyi Başlat (${activePb.id})
+            </button>`
+          : `<div style="text-align:center; padding:10px; border-radius:9px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7; font-size:12.5px; font-weight:600;">
+              ● Cihaz Sağlıklı — Tüm SLA Metrikleri Normal
+            </div>`
+        }
+      `;
+
+      // Console
+      document.getElementById("consoleLog").innerHTML = logs.map(l => `<div class="console-line">${l}</div>`).join("");
+    }
+
+    function selectNode(id) {
+      selectedId = id;
+      renderAll();
+    }
+
+    document.getElementById("healAllBtn").addEventListener("click", () => {
+      const targets = fleet.filter(n => n.rca !== "HEALTHY_BASELINE");
+      if (!targets.length) {
+        showToast("Tüm cihazlar zaten sağlıklı durumda.");
+        return;
+      }
+      targets.forEach(t => remediateNode(t.id));
+      showToast(`${targets.length} kritik vaka otonom olarak çözüldü!`);
+    });
+
+    document.getElementById("injectBtn").addEventListener("click", () => {
+      const nodeId = document.getElementById("simNodeSelect").value;
+      const fault = document.getElementById("simFaultSelect").value;
+      const node = fleet.find(n => n.id === nodeId);
+      if (!node) return;
+
+      node.rca = fault;
+      node.resolved = false;
+      node.lastPlaybook = null;
+      if (fault === "AUTH_LOCKOUT_STORM") { node.failedLogins = 16; node.risk = 56.0; }
+      if (fault === "SPOOLER_MEMORY_LEAK") { node.cpu = 88; node.ram = 92; node.spoolerMb = 1920; node.risk = 71.2; }
+      if (fault === "DNS_VPN_STALE_CACHE") { node.dnsMs = 510; node.risk = 41.5; }
+      if (fault === "DISK_TEMP_EXHAUSTION") { node.disk = 96; node.risk = 44.0; }
+
+      selectedId = node.id;
+      pushLog(`INCIDENT_DETECTED | NODE=${node.id} | RCA=${fault} | RISK=${node.risk}`);
+      renderAll();
+      showToast(`${node.hostname} üzerinde yeni olay tetiklendi!`);
+    });
+
+    document.getElementById("downloadReportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ generated_at: utcNow(), fleet }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pulseops_incident_report.json";
+      a.click();
+    });
+
+    document.getElementById("resetFleetBtn").addEventListener("click", () => {
+      resetFleet();
+      showToast("Tüm filo telemetrisi başlangıç durumuna döndürüldü.");
+    });
+
+    resetFleet();
+  </script>
+</body>
+</html>

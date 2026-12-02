@@ -1,0 +1,208 @@
+{
+  "total_endpoints_scanned": 5,
+  "incidents_detected": 4,
+  "autonomously_resolved": 4,
+  "endpoints": [
+    {
+      "endpoint": {
+        "endpoint_id": "IST-FIN-014",
+        "hostname": "FIN-MUHASEBE-014",
+        "user": "cagri.ozturk@kurumsal.local",
+        "department": "Finance",
+        "os": "Windows 11 Pro 23H2",
+        "ip_address": "10.24.12.44",
+        "metrics": {
+          "cpu_percent": 34.0,
+          "ram_percent": 58.0,
+          "disk_used_percent": 61.0,
+          "failed_logins_15m": 14,
+          "dns_latency_ms": 18,
+          "spooler_ram_mb": 42
+        },
+        "collected_at": "2026-12-02 16:20:47 UTC"
+      },
+      "diagnosis": {
+        "risk_score": 23.4,
+        "root_cause": "AUTH_LOCKOUT_STORM",
+        "summary": "15 dakikada 14 basarisiz giris denemesi — AD hesap kilidi.",
+        "priority": "P1_CRITICAL",
+        "sla_minutes": 15
+      },
+      "remediation": {
+        "remediated": true,
+        "status": "RESOLVED_AUTONOMOUSLY",
+        "playbook_id": "PB-SEC-01",
+        "playbook_title": "AD Hesap Kilidi Cozme & Kerberos Token Yenileme",
+        "itil_category": "Identity & Access",
+        "executed_steps": [
+          "Kaynak IP adresi guvenlik duvarinda dogrulandi (Kurumsal VPN Havuzu).",
+          "Basarisiz oturum sayaci sifirlandi ve AD hesabi kilidi acildi.",
+          "Kullaniciya MFA dogrulamasi ile oturum yenileme bildirimi gonderildi."
+        ],
+        "pre_heal_risk_score": 23.4,
+        "post_heal_risk_score": 4.2,
+        "timestamp_utc": "2026-12-02T16:20:47.949024+00:00"
+      }
+    },
+    {
+      "endpoint": {
+        "endpoint_id": "IST-HR-008",
+        "hostname": "HR-IK-008",
+        "user": "zeynep.aydin@kurumsal.local",
+        "department": "Human Resources",
+        "os": "Windows 11 Pro 23H2",
+        "ip_address": "10.24.18.19",
+        "metrics": {
+          "cpu_percent": 89.5,
+          "ram_percent": 91.2,
+          "disk_used_percent": 54.0,
+          "failed_logins_15m": 0,
+          "dns_latency_ms": 21,
+          "spooler_ram_mb": 1840
+        },
+        "collected_at": "2026-12-02 16:20:47 UTC"
+      },
+      "diagnosis": {
+        "risk_score": 39.6,
+        "root_cause": "SPOOLER_MEMORY_LEAK",
+        "summary": "Print Spooler bellek sizintisi (1840 MB RAM tuketimi).",
+        "priority": "P2_HIGH",
+        "sla_minutes": 60
+      },
+      "remediation": {
+        "remediated": true,
+        "status": "RESOLVED_AUTONOMOUSLY",
+        "playbook_id": "PB-END-02",
+        "playbook_title": "Print Spooler Servis Kurtarma & Kuyruk Temizligi",
+        "itil_category": "Endpoint Services",
+        "executed_steps": [
+          "spoolsv.exe servisi guvenli sekilde durduruldu.",
+          "C:\\Windows\\System32\\spool\\PRINTERS dizinindeki bozuk .SPL dosyalari temizlendi.",
+          "Print Spooler servisi yeniden baslatildi ve bellek tuketimi %12 seviyesine indi."
+        ],
+        "pre_heal_risk_score": 39.6,
+        "post_heal_risk_score": 7.1,
+        "timestamp_utc": "2026-12-02T16:20:47.949067+00:00"
+      }
+    },
+    {
+      "endpoint": {
+        "endpoint_id": "ANK-SLS-022",
+        "hostname": "SLS-SATIS-022",
+        "user": "kaan.yildirim@kurumsal.local",
+        "department": "Sales",
+        "os": "Windows 11 Pro 24H2",
+        "ip_address": "172.16.40.105",
+        "metrics": {
+          "cpu_percent": 29.0,
+          "ram_percent": 49.0,
+          "disk_used_percent": 47.0,
+          "failed_logins_15m": 1,
+          "dns_latency_ms": 480,
+          "spooler_ram_mb": 38
+        },
+        "collected_at": "2026-12-02 16:20:47 UTC"
+      },
+      "diagnosis": {
+        "risk_score": 16.5,
+        "root_cause": "DNS_VPN_STALE_CACHE",
+        "summary": "Yuksek DNS cozumleme gecikmesi (480 ms) — VPN rota hatasi.",
+        "priority": "P3_MEDIUM",
+        "sla_minutes": 240
+      },
+      "remediation": {
+        "remediated": true,
+        "status": "RESOLVED_AUTONOMOUSLY",
+        "playbook_id": "PB-NET-03",
+        "playbook_title": "DNS Onbellek Temizligi & Split-Tunnel Rota Onarimi",
+        "itil_category": "Network & Connectivity",
+        "executed_steps": [
+          "Yerel DNS cozumleyici onbellegi temizlendi (ipconfig /flushdns).",
+          "Kurumsal ic DNS sunucularina (10.10.0.2) erisim ve gecikme dogrulandi.",
+          "VPN sanal ag adaptoru yeniden kaydedildi (registerdns)."
+        ],
+        "pre_heal_risk_score": 16.5,
+        "post_heal_risk_score": 4.0,
+        "timestamp_utc": "2026-12-02T16:20:47.949087+00:00"
+      }
+    },
+    {
+      "endpoint": {
+        "endpoint_id": "IST-ENG-003",
+        "hostname": "ENG-YAZILIM-003",
+        "user": "irem.ozturk@kurumsal.local",
+        "department": "Engineering",
+        "os": "Ubuntu 24.04 LTS",
+        "ip_address": "10.24.30.12",
+        "metrics": {
+          "cpu_percent": 46.0,
+          "ram_percent": 67.0,
+          "disk_used_percent": 94.5,
+          "failed_logins_15m": 0,
+          "dns_latency_ms": 14,
+          "spooler_ram_mb": 0
+        },
+        "collected_at": "2026-12-02 16:20:47 UTC"
+      },
+      "diagnosis": {
+        "risk_score": 27.0,
+        "root_cause": "DISK_TEMP_EXHAUSTION",
+        "summary": "Kritik disk dolulugu (%94.5) — Sistem performansi dusuk.",
+        "priority": "P2_HIGH",
+        "sla_minutes": 60
+      },
+      "remediation": {
+        "remediated": true,
+        "status": "RESOLVED_AUTONOMOUSLY",
+        "playbook_id": "PB-SYS-04",
+        "playbook_title": "Kritik Disk Alani Kurtarma & Temp Arsiv Temizligi",
+        "itil_category": "Storage & Performance",
+        "executed_steps": [
+          "30 gunden eski Windows Update ve uygulama gecici dosyalari analiz edildi.",
+          "18.4 GB kullanilmayan onbellek ve dokum dosyasi guvenle temizlendi.",
+          "Sistem diski bos alan orani %8'den %24 seviyesine yukseltildi."
+        ],
+        "pre_heal_risk_score": 27.0,
+        "post_heal_risk_score": 4.9,
+        "timestamp_utc": "2026-12-02T16:20:47.949118+00:00"
+      }
+    },
+    {
+      "endpoint": {
+        "endpoint_id": "IST-IT-001",
+        "hostname": "IT-DESTEK-001",
+        "user": "merve.demir@kurumsal.local",
+        "department": "IT Operations",
+        "os": "Windows 11 Enterprise",
+        "ip_address": "10.24.10.5",
+        "metrics": {
+          "cpu_percent": 22.0,
+          "ram_percent": 44.0,
+          "disk_used_percent": 39.0,
+          "failed_logins_15m": 0,
+          "dns_latency_ms": 11,
+          "spooler_ram_mb": 35
+        },
+        "collected_at": "2026-12-02 16:20:47 UTC"
+      },
+      "diagnosis": {
+        "risk_score": 0.0,
+        "root_cause": "HEALTHY_BASELINE",
+        "summary": "Tum sistem ve ag metrikleri saglikli.",
+        "priority": "P4_LOW",
+        "sla_minutes": 1440
+      },
+      "remediation": {
+        "remediated": false,
+        "status": "NO_ACTION_REQUIRED",
+        "playbook_id": "PB-OK-00",
+        "playbook_title": "Normal Operasyonel Durum (Mudahale Gerekmiyor)",
+        "executed_steps": [
+          "Tum donanim, ag ve guvenlik metrikleri normal esik degerleri icinde."
+        ],
+        "post_heal_risk_score": 0.0,
+        "timestamp_utc": "2026-12-02T16:20:47.949135+00:00"
+      }
+    }
+  ]
+}
